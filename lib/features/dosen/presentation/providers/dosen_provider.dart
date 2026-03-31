@@ -1,19 +1,53 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../data/models/dosen_model.dart';
-import '../../data/repositories/dosen_repository.dart';
+import 'package:projekbaru/core/services/local_storage_service.dart';
+import 'package:projekbaru/features/dosen/data/models/dosen_model.dart';
+import 'package:projekbaru/features/dosen/data/repositories/dosen_repository.dart';
 
+/// REPOSITORY PROVIDER
 final dosenRepositoryProvider = Provider<DosenRepository>((ref) {
   return DosenRepository();
 });
 
-class DosenNotifier extends StateNotifier<AsyncValue<List<DosenModel>>> {
-  final DosenRepository _repository;
+/// LOCAL STORAGE PROVIDER
+final localStorageServiceProvider =
+Provider<LocalStorageService>((ref) {
+  return LocalStorageService();
+});
 
-  DosenNotifier(this._repository) : super(const AsyncValue.loading()) {
+/// PROVIDER DATA USER TERSIMPAN
+final savedUsersProvider =
+FutureProvider<List<Map<String, String>>>((ref) async {
+  final storage = ref.watch(localStorageServiceProvider);
+  return storage.getSavedUsers();
+});
+
+/// PROVIDER USER SAAT INI
+final savedUserProvider =
+FutureProvider<Map<String, String>>((ref) async {
+  final storage = ref.watch(localStorageServiceProvider);
+
+  final userId = await storage.getUserId();
+  final username = await storage.getUsername();
+  final token = await storage.getToken();
+
+  return {
+    'userId': userId ?? '',
+    'username': username ?? '',
+    'token': token ?? '',
+  };
+});
+
+/// STATE NOTIFIER
+class DosenNotifier
+    extends StateNotifier<AsyncValue<List<DosenModel>>> {
+  final DosenRepository _repository;
+  final LocalStorageService _storage;
+
+  DosenNotifier(this._repository, this._storage)
+      : super(const AsyncValue.loading()) {
     loadDosenList();
   }
 
-  /// Load data dosen
   Future<void> loadDosenList() async {
     state = const AsyncValue.loading();
 
@@ -25,18 +59,35 @@ class DosenNotifier extends StateNotifier<AsyncValue<List<DosenModel>>> {
     }
   }
 
-  /// Refresh data dosen
   Future<void> refresh() async {
     await loadDosenList();
   }
+
+  /// SIMPAN DOSEN KE LOCAL STORAGE
+  Future<void> saveSelectedDosen(DosenModel dosen) async {
+    await _storage.addUserToSavedList(
+      userId: dosen.id.toString(),
+      username: dosen.username,
+    );
+  }
+
+  /// HAPUS 1 USER
+  Future<void> removeSavedUser(String userId) async {
+    await _storage.removeSavedUser(userId);
+  }
+
+  /// HAPUS SEMUA USER
+  Future<void> clearSavedUsers() async {
+    await _storage.clearSavedUsers();
+  }
 }
 
-  final dosenNotifierProvider =
-  StateNotifierProvider.autoDispose<
-      DosenNotifier,
-      AsyncValue<List<DosenModel>>>((ref) {
+/// NOTIFIER PROVIDER
+final dosenNotifierProvider = StateNotifierProvider.autoDispose<
+    DosenNotifier,
+    AsyncValue<List<DosenModel>>>((ref) {
+  final repository = ref.watch(dosenRepositoryProvider);
+  final storage = ref.watch(localStorageServiceProvider);
 
-    final repository = ref.watch(dosenRepositoryProvider);
-    return DosenNotifier(repository);
-
-  });
+  return DosenNotifier(repository, storage);
+});

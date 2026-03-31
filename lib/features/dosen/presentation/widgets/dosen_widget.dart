@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:projekbaru/core/constants/app_constants.dart';
 import 'package:projekbaru/features/dosen/data/models/dosen_model.dart';
 
+/// MODERN DOSEN CARD
 class ModernDosenCard extends StatefulWidget {
   final DosenModel dosen;
   final VoidCallback? onTap;
@@ -20,7 +21,6 @@ class ModernDosenCard extends StatefulWidget {
 
 class _ModernDosenCardState extends State<ModernDosenCard>
     with SingleTickerProviderStateMixin {
-
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
 
@@ -33,14 +33,8 @@ class _ModernDosenCardState extends State<ModernDosenCard>
       vsync: this,
     );
 
-    _scaleAnimation = Tween<double>(
-      begin: 1.0,
-      end: 0.97,
-    ).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: Curves.easeInOut,
-      ),
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.97).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
     );
   }
 
@@ -52,13 +46,6 @@ class _ModernDosenCardState extends State<ModernDosenCard>
 
   @override
   Widget build(BuildContext context) {
-    final gradients = [
-      [Colors.blue, Colors.blueAccent],
-      [Colors.pink, Colors.pinkAccent],
-      [Colors.purple, Colors.deepPurpleAccent],
-      [Colors.teal, Colors.greenAccent],
-    ];
-
     final gradientColors = widget.gradientColors ??
         [
           Theme.of(context).primaryColor,
@@ -82,7 +69,7 @@ class _ModernDosenCardState extends State<ModernDosenCard>
               end: Alignment.bottomRight,
               colors: [
                 Colors.white,
-                gradientColors[0].withOpacity(0.05)
+                gradientColors[0].withOpacity(0.05),
               ],
             ),
             borderRadius: BorderRadius.circular(20),
@@ -95,35 +82,23 @@ class _ModernDosenCardState extends State<ModernDosenCard>
             ],
             border: Border.all(
               color: gradientColors[0].withOpacity(0.1),
-              width: 1,
             ),
           ),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Row(
               children: [
-
+                /// AVATAR
                 Container(
                   width: 60,
                   height: 60,
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: gradientColors,
-                    ),
+                    gradient: LinearGradient(colors: gradientColors),
                     borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: gradientColors[0].withOpacity(0.3),
-                        blurRadius: 8,
-                        offset: const Offset(0, 4),
-                      )
-                    ],
                   ),
                   child: Center(
                     child: Text(
-                      widget.dosen.nama.substring(0, 1).toUpperCase(),
+                      widget.dosen.name.substring(0, 1).toUpperCase(),
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 24,
@@ -135,46 +110,75 @@ class _ModernDosenCardState extends State<ModernDosenCard>
 
                 const SizedBox(width: 16),
 
+                /// INFO
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-
+                      /// NAMA
                       Text(
-                        widget.dosen.nama,
+                        widget.dosen.name,
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          letterSpacing: -0.3,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
 
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 6),
 
-                      _buildInfoRow(
-                        Icons.badge_outlined,
-                        "NIP: ${widget.dosen.nip}",
+                      /// USERNAME
+                      Row(
+                        children: [
+                          Icon(Icons.person_outline,
+                              size: 14, color: Colors.grey),
+                          const SizedBox(width: 4),
+                          Text(
+                            '@${widget.dosen.username}',
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                        ],
                       ),
 
                       const SizedBox(height: 4),
 
-                      _buildInfoRow(
-                        Icons.email_outlined,
-                        widget.dosen.email,
+                      /// EMAIL
+                      Row(
+                        children: [
+                          Icon(Icons.email_outlined,
+                              size: 14, color: Colors.grey),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              widget.dosen.email,
+                              style: const TextStyle(fontSize: 12),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
                       ),
 
                       const SizedBox(height: 4),
 
-                      _buildInfoRow(
-                        Icons.school_outlined,
-                        widget.dosen.jurusan,
+                      /// ADDRESS
+                      Row(
+                        children: [
+                          Icon(Icons.location_on_outlined,
+                              size: 14, color: Colors.grey),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              '${widget.dosen.address.street}, ${widget.dosen.address.city}',
+                              style: const TextStyle(fontSize: 12),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
                 ),
 
+                /// ARROW
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
@@ -186,7 +190,7 @@ class _ModernDosenCardState extends State<ModernDosenCard>
                     size: 16,
                     color: gradientColors[0],
                   ),
-                )
+                ),
               ],
             ),
           ),
@@ -194,73 +198,50 @@ class _ModernDosenCardState extends State<ModernDosenCard>
       ),
     );
   }
-
-  Widget _buildInfoRow(IconData icon, String text) {
-    return Row(
-      children: [
-        Icon(icon, size: 14, color: Colors.grey[600]),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Text(
-            text,
-            style: TextStyle(
-              fontSize: 13,
-              color: Colors.grey[700],
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        )
-      ],
-    );
-  }
 }
 
+/// =======================
+/// DOSEN LIST VIEW
+/// =======================
 class DosenListView extends StatelessWidget {
   final List<DosenModel> dosenList;
-  final VoidCallback? onRefresh;
+  final VoidCallback onRefresh;
   final bool useModernCard;
 
   const DosenListView({
     Key? key,
     required this.dosenList,
-    this.onRefresh,
-    this.useModernCard = true,
+    required this.onRefresh,
+    this.useModernCard = false,
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-
-    final gradients = [
-      [Colors.blue, Colors.blueAccent],
-      [Colors.pink, Colors.pinkAccent],
-      [Colors.purple, Colors.deepPurpleAccent],
-      [Colors.teal, Colors.greenAccent],
-    ];
+    if (dosenList.isEmpty) {
+      return const Center(child: Text("Tidak ada data dosen"));
+    }
 
     return RefreshIndicator(
-      onRefresh: () async {
-        onRefresh?.call();
-      },
+      onRefresh: () async => onRefresh(),
       child: ListView.builder(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppConstants.paddingMedium),
         itemCount: dosenList.length,
         itemBuilder: (context, index) {
-
           final dosen = dosenList[index];
 
-          if (useModernCard) {
-            return ModernDosenCard(
-              dosen: dosen,
-              gradientColors: gradients[index % gradients.length],
-            );
-          }
+          final gradientColors = AppConstants.dashboardGradients[
+          index % AppConstants.dashboardGradients.length];
 
-          return Card(
-            child: ListTile(
-              title: Text(dosen.nama),
-              subtitle: Text(dosen.email),
-            ),
+          return ModernDosenCard(
+            dosen: dosen,
+            gradientColors: gradientColors,
+            onTap: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Detail: ${dosen.name}'),
+                ),
+              );
+            },
           );
         },
       ),
