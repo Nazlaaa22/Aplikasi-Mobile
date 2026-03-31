@@ -1,9 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../data/repositories/mahasiswa_aktif_repositories.dart';
-import '../../data/models/mahasiswa_aktif_model.dart';
+import 'package:projekbaru/core/services/local_storage_service.dart';
+
+final localStorageServiceProvider =
+Provider<LocalStorageService>((ref) {
+  return LocalStorageService();
+});
 
 final mahasiswaAktifProvider =
-FutureProvider<List<MahasiswaAktifModel>>((ref) async {
-  final repo = MahasiswaAktifRepository();
-  return repo.getMahasiswaAktif();
+FutureProvider<List<Map<String, String>>>((ref) async {
+  final storage = ref.watch(localStorageServiceProvider);
+  return storage.getSavedUsers();
 });

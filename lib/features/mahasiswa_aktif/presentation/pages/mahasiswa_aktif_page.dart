@@ -13,19 +13,21 @@ class MahasiswaAktifPage extends ConsumerWidget {
       appBar: AppBar(
         title: const Text("Mahasiswa Aktif"),
       ),
-
       body: dataAsync.when(
-        /// LOADING
         loading: () =>
         const Center(child: CircularProgressIndicator()),
 
-        /// ERROR
         error: (e, _) => Center(
           child: Text("Error: $e"),
         ),
 
-        /// DATA
         data: (list) {
+          if (list.isEmpty) {
+            return const Center(
+              child: Text("Belum ada mahasiswa aktif"),
+            );
+          }
+
           return ListView.builder(
             padding: const EdgeInsets.all(16),
             itemCount: list.length,
@@ -33,71 +35,28 @@ class MahasiswaAktifPage extends ConsumerWidget {
               final data = list[index];
 
               return Card(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                margin: const EdgeInsets.only(bottom: 16),
-                elevation: 3,
-
                 child: ListTile(
-                  contentPadding: const EdgeInsets.all(16),
-
-                  /// AVATAR
                   leading: CircleAvatar(
                     backgroundColor: Colors.green,
                     child: Text(
-                      data.title[0].toUpperCase(),
-                      style: const TextStyle(color: Colors.white),
+                      (data['username'] ?? '-')[0].toUpperCase(),
                     ),
                   ),
+                  title: Text(data['username'] ?? '-'),
+                  subtitle: Text("ID: ${data['user_id']}"),
+                  trailing: IconButton(
+                    icon: const Icon(Icons.delete),
+                    onPressed: () async {
+                      final storage =
+                      ref.read(localStorageServiceProvider);
 
-                  /// TITLE
-                  title: Text(
-                    data.title,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                    ),
+                      await storage.removeSavedUser(
+                        data['user_id'] ?? '',
+                      );
+
+                      ref.invalidate(mahasiswaAktifProvider);
+                    },
                   ),
-
-                  /// SUBTITLE
-                  subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: 8),
-
-                      /// USER ID
-                      Row(
-                        children: [
-                          const Icon(Icons.person,
-                              size: 16, color: Colors.grey),
-                          const SizedBox(width: 6),
-                          Text("User ID: ${data.userId}"),
-                        ],
-                      ),
-
-                      const SizedBox(height: 6),
-
-                      /// BODY
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Icon(Icons.description,
-                              size: 16, color: Colors.grey),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              data.body,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-
-                  trailing:
-                  const Icon(Icons.arrow_forward_ios_rounded),
                 ),
               );
             },
